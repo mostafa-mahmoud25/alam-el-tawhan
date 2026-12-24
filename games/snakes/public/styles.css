@@ -188,13 +188,13 @@ input { font-family: inherit; font-size: inherit; }
 .ab-timer .bar i.low { background: linear-gradient(90deg, var(--red), var(--orange)); }
 
 .ab-blocks { display: flex; flex-direction: column; gap: 10px; }
-.ab-block { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 11px 12px; }
+.ab-block { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 11px 12px; overflow: hidden; }
 .ab-block.you { border-color: rgba(56, 225, 232, .55); box-shadow: 0 0 0 1px rgba(56, 225, 232, .12); }
 .ab-block h5 { margin: 0 0 9px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
 .tag-you { font-size: 10.5px; color: #04121a; background: var(--cyan); border-radius: 999px; padding: 2px 8px; font-weight: 700; }
-.ab-row { display: flex; gap: 8px; align-items: center; margin-bottom: 7px; }
+.ab-row { display: flex; gap: 8px; align-items: center; margin-bottom: 7px; min-width: 0; }
 .ab-row label { flex: 0 0 54px; font-size: 13px; color: var(--dim); }
-.ab-row input { flex: 1; padding: 10px 11px; border-radius: 11px; border: 1px solid var(--line); background: var(--bg2); color: var(--txt); font-size: 14.5px; }
+.ab-row input { flex: 1 1 auto; min-width: 0; width: 100%; padding: 10px 11px; border-radius: 11px; border: 1px solid var(--line); background: var(--bg2); color: var(--txt); font-size: 14.5px; }
 .ab-row input:focus { outline: none; border-color: var(--cyan); background: #0d1c30; }
 .ab-row input.ok { border-color: rgba(74, 222, 128, .5); }
 .ab-row input.bad { border-color: rgba(255, 93, 108, .55); }
