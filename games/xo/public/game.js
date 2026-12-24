@@ -39,8 +39,8 @@ window.GAMES_UI = window.GAMES_UI || {};
     const len = Math.hypot(dx, dy) || 1;
     const ux = dx / len;
     const uy = dy / len;
-    const p1 = { x: x1 - ux * 0.34, y: y1 - uy * 0.34 };
-    const p2 = { x: x2 + ux * 0.34, y: y2 + uy * 0.34 };
+    const p1 = { x: x1 - ux * 0.14, y: y1 - uy * 0.14 };
+    const p2 = { x: x2 + ux * 0.14, y: y2 + uy * 0.14 };
 
     const mk = (w, op, dash) => {
       const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -160,7 +160,7 @@ window.GAMES_UI = window.GAMES_UI || {};
 
       const ov = refs.overlays[b];
       if (board.winner !== null && board.winner !== 'draw') {
-        ov.className = 'xo-overlay m' + (state.marks.indexOf(board.winner) < 0 ? 0 : state.marks.indexOf(board.winner));
+        ov.className = 'xo-overlay soft m' + (state.marks.indexOf(board.winner) < 0 ? 0 : state.marks.indexOf(board.winner));
         ov.textContent = state.marks[state.marks.indexOf(board.winner) < 0 ? 0 : state.marks.indexOf(board.winner)];
         ov.style.display = 'flex';
       } else if (board.winner === 'draw') {
