@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: alam-el-tawhan
+    runtime: node
+    plan: free
+    rootDir: hub
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+
+  - type: web
+    name: alam-xo
+    runtime: node
+    plan: free
+    rootDir: games/xo
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+
+  - type: web
+    name: alam-snakes
+    runtime: node
+    plan: free
+    rootDir: games/snakes
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+
+  - type: web
+    name: alam-autobus
+    runtime: node
+    plan: free
+    rootDir: games/autobus
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: AI_PROVIDER
+        value: openai
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        value: gpt-4o-mini

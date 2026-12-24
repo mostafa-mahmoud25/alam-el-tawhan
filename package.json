@@ -1,0 +1,23 @@
+{
+  "name": "alam-el-tawhan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "عالم التوهان — مركز ألعاب (إكس أو المتطورة، السلم والتعبان، أتوبيس كومبليت) 2-4 لاعبين، محلي وأونلاين",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node tests/unit.js && node tests/e2e.js",
+    "test:visual": "node tests/visual.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "socket.io-client": "^4.8.4"
+  }
+}

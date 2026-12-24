@@ -1,0 +1,17 @@
+{
+  "name": "alam-snakes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "السلم والتعبان — عالم التوهان",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.4"
+  }
+}
