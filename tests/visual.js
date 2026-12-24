@@ -5,7 +5,7 @@ const { chromium } = require('playwright-core');
 const fs = require('fs');
 
 const APPS = { hub: 3500, xo: 3501, snakes: 3502, autobus: 3503 };
-const OUT = '/downloads/alam-tawhan-shots';
+const OUT = '/downloads/alam-shots2';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
@@ -100,10 +100,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const letter = (await page.locator('#ab-letter').innerText()).trim();
     const inputs1 = page.locator('.ab-block').nth(0).locator('input');
     const inputs2 = page.locator('.ab-block').nth(1).locator('input');
-    const words = ['محمد', 'محمود', 'منى', 'مكتب', 'ماعز', 'مصر'];
+    const words = ['محمد', 'منى', 'موز', 'مكتب', 'ماعز', 'مصر'];
     for (let i = 0; i < 6; i++) {
       await inputs1.nth(i).fill(words[i]);
-      await inputs2.nth(i).fill(i === 2 ? 'مريم' : words[i]);
+      await inputs2.nth(i).fill(i === 2 ? 'مشمش' : words[i]);
     }
     await sleep(300);
     await shot('09-autobus-play', true);

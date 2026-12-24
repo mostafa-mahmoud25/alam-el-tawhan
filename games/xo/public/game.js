@@ -15,13 +15,12 @@ window.GAMES_UI = window.GAMES_UI || {};
   let boundCtx = null;
   const drawn = new Set();
 
-  function lineCoords(line) {
-    const [a, b, c] = line;
-    const rowA = Math.floor(a / 3);
-    const colA = a % 3;
-    const rowC = Math.floor(c / 3);
-    const colC = c % 3;
-    return { x1: colA + 0.5, y1: rowA + 0.5, x2: colC + 0.5, y2: rowC + 0.5 };
+  /* مركز كل خانة بالبكسل نسبة للوحة — عشان RTL والمسافات والحواف */
+  function cellCenter(boardEl, index) {
+    const cell = boardEl.querySelector('.xo-cell[data-c="' + index + '"]');
+    const br = boardEl.getBoundingClientRect();
+    const cr = cell.getBoundingClientRect();
+    return { x: cr.left - br.left + cr.width / 2, y: cr.top - br.top + cr.height / 2 };
   }
 
   function makeSvg(cls, color) {
@@ -32,15 +31,30 @@ window.GAMES_UI = window.GAMES_UI || {};
     return svg;
   }
 
-  function drawBrush(svg, line, color) {
-    const { x1, y1, x2, y2 } = lineCoords(line);
+  function bigCenter(container, boardIndex) {
+    const boardEl = refs.boards[boardIndex];
+    const cr = container.getBoundingClientRect();
+    const br = boardEl.getBoundingClientRect();
+    return { x: br.left - cr.left + br.width / 2, y: br.top - cr.top + br.height / 2 };
+  }
+
+  function drawBrush(svg, boardEl, line, color, big) {
+    const a = big ? bigCenter(boardEl, line[0]) : cellCenter(boardEl, line[0]);
+    const c = big ? bigCenter(boardEl, line[2]) : cellCenter(boardEl, line[2]);
+    const br = boardEl.getBoundingClientRect();
+    svg.setAttribute('viewBox', '0 0 ' + br.width + ' ' + br.height);
+    svg.removeAttribute('preserveAspectRatio');
+    const x1 = a.x;
+    const y1 = a.y;
+    const x2 = c.x;
+    const y2 = c.y;
     const dx = x2 - x1;
     const dy = y2 - y1;
     const len = Math.hypot(dx, dy) || 1;
     const ux = dx / len;
     const uy = dy / len;
-    const p1 = { x: x1 - ux * 0.14, y: y1 - uy * 0.14 };
-    const p2 = { x: x2 + ux * 0.14, y: y2 + uy * 0.14 };
+    const p1 = { x: x1 - ux * 8, y: y1 - uy * 8 };
+    const p2 = { x: x2 + ux * 8, y: y2 + uy * 8 };
 
     const mk = (w, op, dash) => {
       const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -59,9 +73,9 @@ window.GAMES_UI = window.GAMES_UI || {};
       return p;
     };
     /* فرشاة: طبقة عريضة شفافة + قلب رفيع لامع */
-    const back = mk(0.42, 0.28);
-    const mid = mk(0.24, 0.9);
-    const hi = mk(0.07, 0.9);
+    const back = mk(14, 0.28);
+    const mid = mk(8, 0.9);
+    const hi = mk(2.4, 0.9);
     requestAnimationFrame(() => {
       back.style.strokeDashoffset = '0';
       setTimeout(() => { mid.style.strokeDashoffset = '0'; }, 60);
@@ -76,6 +90,7 @@ window.GAMES_UI = window.GAMES_UI || {};
     const big = document.createElement('div');
     big.className = 'xo-big';
     refs = { cells: [], boards: [], overlays: [], svgs: [], bigSvg: null };
+    drawn.clear();
 
     for (let b = 0; b < 9; b++) {
       const bb = document.createElement('div');
@@ -150,12 +165,13 @@ window.GAMES_UI = window.GAMES_UI || {};
           if (last && last.b === b && last.c === c) cell.classList.add('pop');
         }
         if (!v && canPlay && legalSet.has(b + ':' + c)) cell.classList.add('free');
+        if (board.line && board.line.includes(c)) cell.classList.add('win');
       }
 
       if (board.line && !drawn.has('b' + b)) {
         drawn.add('b' + b);
         const idx = state.marks.indexOf(state.boards[b].cells[board.line[0]]);
-        drawBrush(refs.svgs[b], board.line, COLORS[idx < 0 ? 0 : idx]);
+        drawBrush(refs.svgs[b], refs.boards[b], board.line, COLORS[idx < 0 ? 0 : idx]);
       }
 
       const ov = refs.overlays[b];
@@ -175,7 +191,7 @@ window.GAMES_UI = window.GAMES_UI || {};
     if (state.bigLine && !drawn.has('big')) {
       drawn.add('big');
       const winner = state.winner;
-      drawBrush(refs.bigSvg, state.bigLine, COLORS[winner < 0 ? 0 : winner] || '#f5b942');
+      drawBrush(refs.bigSvg, refs.boards[0].parentElement, state.bigLine, COLORS[winner < 0 ? 0 : winner] || '#f5b942', true);
     }
 
     const hint = document.getElementById('xo-hint');

@@ -2,6 +2,7 @@
 /* الغلاف المشترك: إعداد اللعب، الغرفة الأونلاين، حلقة اللعب */
 const GAME = 'autobus';
 const FAST = /[?&]fast=1/.test(location.search);
+const NO_BOT = GAME === 'autobus';
 const GAME_META = {
   xo: { title: 'إكس أو المتطورة', sub: '9 لوحات في لوحة واحدة' },
   snakes: { title: 'السلم والتعبان', sub: 'زهر وسلالم وتعبان' },
@@ -10,7 +11,7 @@ const GAME_META = {
 
 const S = {
   screen: 'setup',
-  mode: 'bot',
+  mode: NO_BOT ? 'friend' : 'bot',
   local: true,
   online: false,
   state: null,
@@ -50,11 +51,12 @@ function renderSetup() {
   body.innerHTML = '';
   const deep = !!S.pendingCode;
 
-  const modes = [
+  const allModes = [
     { id: 'bot', big: '🤖', name: 'ضد الكمبيوتر', small: 'الكمبيوتر بيلعب معاك' },
     { id: 'friend', big: '👥', name: 'ضد صديق', small: 'نفس الموبايل — تمرير' },
     { id: 'online', big: '🌐', name: 'غرفة أونلاين', small: 'لينك تبعته لصاحبك' },
   ];
+  const modes = NO_BOT ? allModes.filter((m) => m.id !== 'bot') : allModes;
   if (deep) S.mode = 'online';
 
   const modeBlock = el('div', 'setup-block');
@@ -133,7 +135,7 @@ function startLocal(count) {
   S.bots = [];
   for (let i = 0; i < count; i++) {
     if (i === 0) { S.names.push(S.myName); S.bots.push(false); }
-    else if (S.mode === 'bot') { S.names.push('الكمبيوتر ' + i); S.bots.push(true); }
+    else if (S.mode === 'bot' && !NO_BOT) { S.names.push('الكمبيوتر ' + i); S.bots.push(true); }
     else { S.names.push('لاعب ' + (i + 1)); S.bots.push(false); }
   }
   S.seat = 0;

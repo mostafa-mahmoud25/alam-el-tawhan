@@ -3,7 +3,7 @@
 window.GAMES_UI = window.GAMES_UI || {};
 
 (function () {
-  const FIELDS = ['اسم', 'ولد', 'بنت', 'جماد', 'حيوان', 'بلد'];
+  const FIELDS = ['ولد', 'بنت', 'نبات', 'جماد', 'حيوان', 'بلاد'];
   let refs = null;
   let boundCtx = null;
   let lastTypist = 0;
@@ -92,7 +92,7 @@ window.GAMES_UI = window.GAMES_UI || {};
         inp.dataset.f = f;
         inp.autocomplete = 'off';
         inp.spellcheck = false;
-        inp.placeholder = f === 'بلد' ? 'دولة بس' : '';
+        inp.placeholder = f === 'بلاد' ? 'دولة بس' : '';
         inp.disabled = !canType;
         inp.addEventListener('input', () => {
           lastTypist = p;

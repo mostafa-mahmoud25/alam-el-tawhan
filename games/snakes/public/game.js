@@ -13,7 +13,7 @@ window.GAMES_UI = window.GAMES_UI || {};
   let boundCtx = null;
   let lastRolls = -1;
   let busy = false;
-  let pendingRoll = false;
+  let rolling = false;
 
   function cellPos(n) {
     const i = Math.max(0, Math.min(99, n - 1));
@@ -132,61 +132,53 @@ window.GAMES_UI = window.GAMES_UI || {};
   }
 
   /* ------------------------- الزهر ------------------------- */
-  function diceFaceHtml(v) {
-    const pips = {
-      1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
-    }[v] || [4];
-    let html = '';
-    for (let i = 0; i < 9; i++) html += `<i class="${pips.includes(i) ? 'on' : ''}"></i>`;
-    return html;
-  }
-
   function buildDice() {
     const wrap = document.createElement('div');
-    wrap.className = 'dice-wrap';
-    const stage = document.createElement('div');
-    stage.className = 'dice-stage';
-    const cube = document.createElement('div');
-    cube.className = 'dice-cube';
-    cube.id = 'dice-cube';
-    const faces = [
-      ['f1', 1], ['f2', 2], ['f3', 3], ['f4', 4], ['f5', 5], ['f6', 6],
-    ];
-    faces.forEach(([cls, v]) => {
-      const f = document.createElement('div');
-      f.className = 'dice-face ' + cls;
-      f.innerHTML = diceFaceHtml(v);
-      cube.appendChild(f);
-    });
-    stage.appendChild(cube);
-    const shadow = document.createElement('div');
-    shadow.className = 'dice-shadow';
-    wrap.appendChild(stage);
-    wrap.appendChild(shadow);
-    return { wrap, stage, cube };
+    wrap.className = 'die-wrap';
+    const die = document.createElement('div');
+    die.className = 'die';
+    die.id = 'sn-die';
+    for (let i = 0; i < 9; i++) die.appendChild(document.createElement('i'));
+    wrap.appendChild(die);
+    const cap = document.createElement('div');
+    cap.className = 'die-cap';
+    cap.id = 'sn-die-cap';
+    cap.textContent = 'ارمي';
+    wrap.appendChild(cap);
+    return { wrap, die, cap, value: null };
   }
 
-  const FACE_ROT = {
-    1: 'rotateX(0deg) rotateY(0deg)',
-    2: 'rotateY(-90deg)',
-    3: 'rotateX(90deg)',
-    4: 'rotateX(-90deg)',
-    5: 'rotateY(90deg)',
-    6: 'rotateX(180deg)',
-  };
+  const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 
-  function tumble(dice, value, cb) {
-    if (!dice) return cb && cb();
-    dice.cube.classList.remove('settle');
-    dice.cube.classList.add('tumbling');
-    dice.stage.classList.add('bounce');
-    setTimeout(() => {
-      dice.cube.classList.remove('tumbling');
-      dice.cube.style.transform = FACE_ROT[value] || FACE_ROT[1];
-      dice.cube.classList.add('settle');
-      setTimeout(() => dice.stage.classList.remove('bounce'), 260);
-      if (cb) cb();
-    }, FAST ? 60 : 640);
+  function setFace(dice, v) {
+    const pips = PIPS[v] || PIPS[1];
+    Array.from(dice.die.children).forEach((d, i) => d.classList.toggle('on', pips.includes(i)));
+    dice.value = v;
+    if (dice.cap) dice.cap.textContent = String(v);
+  }
+
+  /* الزهر: مربع ثابت والنقط بتتغير بسرعة وتبطأ لحد ما تستقر على الرمية */
+  function rollSequence(dice, finalValue, cb) {
+    const steps = FAST ? 2 : 10;
+    let i = 0;
+    const tick = () => {
+      const v = 1 + Math.floor(Math.random() * 6);
+      setFace(dice, v);
+      dice.die.classList.remove('tick');
+      void dice.die.offsetWidth;
+      dice.die.classList.add('tick');
+      i++;
+      if (i < steps) {
+        setTimeout(tick, 55 + Math.pow(i / steps, 2.1) * 230);
+      } else {
+        setFace(dice, finalValue);
+        dice.die.classList.remove('tick');
+        dice.die.classList.add('settle');
+        setTimeout(() => dice.die.classList.remove('settle'), 340);
+        if (cb) cb();
+      }
+    };
+    tick();
   }
 
   /* ------------------------- القطع ------------------------- */
@@ -246,7 +238,7 @@ window.GAMES_UI = window.GAMES_UI || {};
   /* التمرير جوه التعبان أو على السلم: القطعة بتتحرك على المسار نفسه */
   function slideAlong(token, info, kind, done) {
     if (!info) return done && done();
-    const dur = FAST ? 10 : kind === 'snake' ? 620 : 520;
+    const dur = FAST ? 10 : kind === 'snake' ? 900 : 780;
     const t0 = performance.now();
     const pathEl = info.el;
     const total = pathEl ? pathEl.getTotalLength() : 0;
@@ -280,7 +272,7 @@ window.GAMES_UI = window.GAMES_UI || {};
         const from = i === 0 ? move.from : path[i - 1];
         const to = path[i];
         i++;
-        hop(token, from, to, FAST ? 8 : 135, FAST ? 0 : 16, stepNext);
+        hop(token, from, to, FAST ? 8 : 190, FAST ? 0 : 20, stepNext);
       } else if (move.kind === 'ladder' || move.kind === 'snake') {
         const info = move.kind === 'ladder' ? refs.ladders[move.land] : refs.snakes[move.land];
         slideAlong(token, info, move.kind, () => { busy = false; cb && cb(); });
@@ -322,20 +314,16 @@ window.GAMES_UI = window.GAMES_UI || {};
     wrap.appendChild(log);
 
     root.appendChild(wrap);
-    refs = { board, art, pieces, dice, rollBtn, log, pieces_: [], ladders: art.ladders, snakes: art.snakes, piecesList: [] };
+    refs = { board, art, pieces, dice, rollBtn, log, ladders: art.ladders, snakes: art.snakes, piecesList: [] };
     lastRolls = -1;
     busy = false;
 
     rollBtn.onclick = () => {
-      if (!boundCtx || busy || pendingRoll) return;
+      if (!boundCtx || busy || rolling) return;
       const st = boundCtx.state;
       const player = boundCtx.local ? st.turn : boundCtx.seat;
       if (st.winner !== null || !boundCtx.human(player)) return;
-      pendingRoll = true;
-      tumble(refs.dice, 1 + Math.floor(Math.random() * 6), () => {
-        pendingRoll = false;
-        boundCtx.act(player, { type: 'roll' });
-      });
+      boundCtx.act(player, { type: 'roll' });
     };
   }
 
@@ -369,10 +357,19 @@ window.GAMES_UI = window.GAMES_UI || {};
       lastRolls = state.rolls;
       if (state.move) {
         if (first) {
+          setFace(refs.dice, state.die);
           layoutPieces(state, false);
         } else {
-          tumble(refs.dice, state.die, () => {
-            playMove(state, state.move, () => layoutPieces(state, false));
+          rolling = true;
+          rollSequence(refs.dice, state.die, () => {
+            /* وقفة عشان يشوف الرقم قبل ما القطعة تتحرك */
+            setTimeout(() => {
+              playMove(state, state.move, () => {
+                rolling = false;
+                layoutPieces(state, false);
+                if (boundCtx) update(boundCtx.state, boundCtx);
+              });
+            }, FAST ? 10 : 450);
           });
         }
       }
@@ -380,7 +377,7 @@ window.GAMES_UI = window.GAMES_UI || {};
 
     const human = ctx.local ? !ctx.bots[state.turn] : true;
     const canRoll = state.winner === null && human && (ctx.local ? true : state.turn === ctx.seat);
-    refs.rollBtn.disabled = !canRoll || busy;
+    refs.rollBtn.disabled = !canRoll || busy || rolling;
     refs.rollBtn.textContent = state.winner !== null
       ? 'خلصت اللعبة'
       : canRoll ? 'ارمي النرد — ' + state.names[state.turn] : 'دور ' + state.names[state.turn] + '...';

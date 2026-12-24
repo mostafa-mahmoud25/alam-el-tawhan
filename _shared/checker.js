@@ -46,7 +46,7 @@ function rulesCheck(letter, answers, fields) {
       let ok = r.ok;
       let why = r.why;
       let value = r.value;
-      if (ok && f === 'بلد') {
+      if (ok && (f === 'بلاد' || f === 'بلد')) {
         const c = checkCountry(value);
         if (!c.ok) { ok = false; why = c.why; }
       }
@@ -79,11 +79,11 @@ ${rows.join('\n')}
 المطلوب لكل إجابة:
 1) صحّح أخطاء الكتابة السريعة (حرف زيادة في الأول، همزة، تاء مربوطة، مسافات) بشرط إن الإجابة تفضل تبدأ بالحرف "${letter}" بعد التصحيح.
 2) ok = هل الإجابة صحيحة؟ لازم تبدأ بالحرف "${letter}"، وتكون من نوع الخانة فعلاً:
-   اسم/ولد = اسم ولد، بنت = اسم بنت، جماد = شيء غير حي، حيوان = حيوان، بلد = دولة فقط (مش مدينة ولا محافظة ولا عاصمة).
+   ولد = اسم ولد، بنت = اسم بنت، نبات = نبات أو شجرة أو فاكهة، جماد = شيء غير حي، حيوان = حيوان، بلاد = دولة فقط (مش مدينة ولا محافظة ولا عاصمة).
 3) لو الإجابة غلط اكتب why بالعربي المصري في كلمتين.
 
 رد بـ JSON فقط بالشكل:
-{"results":[{"p":0,"field":"بلد","value":"مصر","ok":true,"why":""}]}
+{"results":[{"p":0,"field":"بلاد","value":"مصر","ok":true,"why":""}]}
 مافيش أي كلام تاني قبل أو بعد الـ JSON.`;
 }
 
@@ -166,7 +166,7 @@ async function check(opts) {
       let ok = a.ok !== false;
       let why = typeof a.why === 'string' ? a.why : '';
       if (ok && !E.startsWithLetter(value, letter)) { ok = false; why = 'مش بحرف ' + letter; }
-      if (ok && r.field === 'بلد') {
+      if (ok && (r.field === 'بلاد' || r.field === 'بلد')) {
         const c = checkCountry(value);
         if (!c.ok) { ok = false; why = c.why; }
       }

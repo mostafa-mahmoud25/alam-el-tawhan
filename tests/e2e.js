@@ -80,6 +80,35 @@ function ok(cond, name, extra) {
     ok((await page.locator('.over').count()) === 1, 'مباراة إكس أو خلصت');
     const lineCount = await page.evaluate(() => document.querySelectorAll('.xo-line path').length);
     ok(lineCount > 0, 'خط الفوز اتـرسم', 'paths=' + lineCount);
+    const lineGeo = await page.evaluate(() => {
+      const boards = Array.from(document.querySelectorAll('.xo-bigboard'));
+      for (const b of boards) {
+        const paths = b.querySelectorAll('.xo-line path');
+        if (!paths.length) continue;
+        const winCells = Array.from(b.querySelectorAll('.xo-cell.win'));
+        if (!winCells.length) return { error: 'no win cells' };
+        const rects = winCells.map((c) => c.getBoundingClientRect());
+        const first = rects[0];
+        const last = rects[rects.length - 1];
+        const ax = first.left + first.width / 2;
+        const ay = first.top + first.height / 2;
+        const bx = last.left + last.width / 2;
+        const by = last.top + last.height / 2;
+        let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+        paths.forEach((p) => {
+          const r = p.getBoundingClientRect();
+          x1 = Math.min(x1, r.left); y1 = Math.min(y1, r.top);
+          x2 = Math.max(x2, r.right); y2 = Math.max(y2, r.bottom);
+        });
+        return {
+          dx: Math.round(Math.abs((x1 + x2) / 2 - (ax + bx) / 2)),
+          dy: Math.round(Math.abs((y1 + y2) / 2 - (ay + by) / 2)),
+          cells: winCells.length,
+        };
+      }
+      return null;
+    });
+    ok(lineGeo && lineGeo.dx < 18 && lineGeo.dy < 18, 'خط الفوز على الخانات اللي كسبت بالظبط', JSON.stringify(lineGeo));
     const overTxt = await page.locator('.over h3').innerText();
     ok(/كسب|تعادل/.test(overTxt), 'شاشة النتيجة', overTxt);
 
@@ -138,7 +167,7 @@ function ok(cond, name, extra) {
     ok(new Set(colors).size === 2, 'كل قطعة لون مختلف', colors.join(','));
     ok((await page.locator('.sn-svg path').count()) >= 8, 'التعابين مرسومة', 'paths=' + (await page.locator('.sn-svg path').count()));
     ok((await page.locator('.sn-svg line').count()) >= 16, 'السلالم مرسومة');
-    ok((await page.locator('.dice-face').count()) === 6, 'الزهر مكعب بـ6 أوجه');
+    ok((await page.locator('.die i').count()) === 9, 'الزهر مربع بـ9 نقط');
 
     let sawLadder = false, sawSnake = false, rolls = 0;
     for (let i = 0; i < 160; i++) {
@@ -173,15 +202,15 @@ function ok(cond, name, extra) {
     const rows2 = await page.locator('.ab-block').nth(1).locator('.ab-row').count();
     ok(rows1 === 6 && rows2 === 6, '6 خانات لكل لاعب', rows1 + '/' + rows2);
     const labels = await page.locator('.ab-block').nth(0).locator('.ab-row label').allInnerTexts();
-    ok(labels.join('|') === 'اسم|ولد|بنت|جماد|حيوان|بلد', 'الخانات الستة بالترتيب', labels.join('|'));
+    ok(labels.join('|') === 'ولد|بنت|نبات|جماد|حيوان|بلاد', 'الخانات الستة بالترتيب', labels.join('|'));
 
     const bank = WORDS[letter] || {};
     const w = (f) => (bank[f] && bank[f][0]) || letter + 'ا';
-    const dup = w('بلد');
+    const dup = w('بلاد');
     const inputs1 = page.locator('.ab-block').nth(0).locator('input');
     const inputs2 = page.locator('.ab-block').nth(1).locator('input');
-    const a1 = [w('ولد'), w('ولد'), w('بنت'), w('جماد'), w('حيوان'), dup];
-    const a2 = [w('بنت'), w('ولد'), w('بنت') + 'ه', w('جماد') + 'ه', w('حيوان') + 'ه', dup];
+    const a1 = [w('ولد'), w('بنت'), w('نبات'), w('جماد'), w('حيوان'), dup];
+    const a2 = [w('ولد'), w('بنت') + 'ه', w('نبات') + 'ه', w('جماد') + 'ه', w('حيوان') + 'ه', dup];
     for (let i = 0; i < 6; i++) {
       await inputs1.nth(i).fill(a1[i]);
       await inputs2.nth(i).fill(a2[i]);

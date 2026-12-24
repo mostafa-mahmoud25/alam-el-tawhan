@@ -93,6 +93,7 @@ input { font-family: inherit; font-size: inherit; }
 .xo-cell.free:active { background: #17304f; }
 .xo-cell.m0 { color: #ff8a5c; } .xo-cell.m1 { color: #7af0f4; }
 .xo-cell.m2 { color: #a78bfa; } .xo-cell.m3 { color: #f5b942; }
+.xo-cell.win { background: rgba(74, 222, 128, .13); }
 .xo-cell.pop { animation: popMark .34s cubic-bezier(.2, 1.7, .4, 1); }
 @keyframes popMark { from { transform: scale(.25); opacity: .2; } 70% { transform: scale(1.12); } to { transform: scale(1); opacity: 1; } }
 .xo-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
@@ -245,3 +246,25 @@ input { font-family: inherit; font-size: inherit; }
   .xo-cell { font-size: 17px; }
   .sn-cell { font-size: 10px; }
 }
+
+/* ---------- الزهر المسطح (شكل نهائي) ---------- */
+.die-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 0 0 auto; }
+.die {
+  width: 60px; height: 60px; border-radius: 13px; padding: 8px;
+  background: linear-gradient(158deg, #ffffff, #dbe6f3 62%, #b7c8dc);
+  box-shadow: 0 7px 16px rgba(0, 0, 0, .48), inset 0 2px 0 rgba(255, 255, 255, .95), inset 0 -4px 8px rgba(0, 0, 0, .18);
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+  border: 1px solid rgba(255, 255, 255, .5);
+}
+.die i {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #4a5f7a, #0a1526 72%);
+  align-self: center; justify-self: center; opacity: 0; transition: opacity .04s linear;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .25);
+}
+.die i.on { opacity: 1; }
+.die.tick { animation: dieTick .09s ease; }
+@keyframes dieTick { 0% { transform: scale(1); } 50% { transform: scale(1.09) rotate(3deg); } 100% { transform: scale(1); } }
+.die.settle { animation: dieSettle .34s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes dieSettle { 0% { transform: scale(1.16); } 55% { transform: scale(.94); } 100% { transform: scale(1); } }
+.die-cap { font-size: 11px; color: var(--dim); }
