@@ -228,12 +228,21 @@ function showOver() {
   if (old) old.remove();
   const box = el('div', 'over');
   const inner = el('div', 'box');
+  const crownWin = `<svg class="crown-svg" viewBox="0 0 72 56" aria-hidden="true">
+      <defs><linearGradient id="cwGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffeab4"/><stop offset=".45" stop-color="#f5b942"/><stop offset="1" stop-color="#a3621a"/></linearGradient></defs>
+      <path d="M9 43 L4 13 L20 26 L36 7 L52 26 L68 13 L63 43 Z" fill="url(#cwGrad)" stroke="#8a5510" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M10 46 H62" stroke="#c99248" stroke-width="5.5" stroke-linecap="round"/>
+      <circle cx="36" cy="19" r="2.8" fill="#38e1e8"/>
+      <circle cx="17" cy="21" r="2.2" fill="#ff8a5c"/>
+      <circle cx="55" cy="21" r="2.2" fill="#ff8a5c"/>
+    </svg>`;
+  const crownDraw = `<span class="crown-svg duo">${window.ART ? window.ART.glyph('X', '#ff8a5c') : ''}${window.ART ? window.ART.glyph('O', '#38e1e8') : ''}</span>`;
   if (st.winner === 'draw') {
-    inner.innerHTML = `<div class="crown">🤝</div><h3>تعادل</h3><p>محدش كسب المرة دي</p>`;
+    inner.innerHTML = `<div class="crown">${crownDraw}</div><h3>تعادل</h3><p>محدش كسب المرة دي</p>`;
   } else {
     const name = S.names[st.winner] || 'لاعب';
     const pts = st.totals ? ' — ' + st.totals[st.winner] + ' نقطة' : '';
-    inner.innerHTML = `<div class="crown">🏆</div><h3>${name} كسب${pts}</h3><p>لعبة حلوة!</p>`;
+    inner.innerHTML = `<div class="crown">${crownWin}</div><h3>${name} كسب${pts}</h3><p>لعبة حلوة!</p>`;
   }
   const row = el('div', 'row');
   const again = el('button', 'primary', 'العب تاني');
