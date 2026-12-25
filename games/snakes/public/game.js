@@ -489,7 +489,8 @@ window.GAMES_UI = window.GAMES_UI || {};
     if (refs.log) {
       const rows = state.log.slice(-6).reverse().map((m) => {
         const name = state.names[m.player];
-        const won = state.winner !== null && state.winner === m.player ? ' وكسب' : '';
+        /* "وكسب" على سطر الفوز بس — مش على كل سطور الفايز */
+        const won = state.winner !== null && m === state.log[state.log.length - 1] && state.winner === m.player ? ' وكسب' : '';
         if (m.kind === 'ladder') return `<div><b>${name}</b> رمى ${m.die} — سلم من ${m.land} لـ ${m.to}${won}</div>`;
         if (m.kind === 'snake') return `<div><b>${name}</b> رمى ${m.die} — تعبان من ${m.land} لـ ${m.to}${won}</div>`;
         if (m.kind === 'overshoot') return `<div><b>${name}</b> رمى ${m.die} وعدّى 100 — وقف على 100${won}</div>`;

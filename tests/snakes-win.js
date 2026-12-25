@@ -240,6 +240,7 @@ console.log('\n[6] لعبة كاملة: مفيش خانة > 100 واللعبة �
       ok(/خانة 100/.test(await page.evaluate(() => document.getElementById('players-strip').innerText)), 'الفايز على خانة 100');
       ok(/كسب/.test(s2.title), 'الكارت بيقول مين كسب', s2.title);
       ok(/كسب/.test(s2.log[0] || ''), 'السجل بيقول كسب', s2.log[0]);
+      ok(s2.log.filter((t) => /كسب/.test(t)).length === 1, 'سطر واحد بس في السجل بيقول كسب', JSON.stringify(s2.log));
       ok(await page.evaluate(() => document.getElementById('sn-roll').disabled), 'الزرار مقفول بعد الفوز');
       await page.screenshot({ path: path.join(__dirname, '../win-local.png') });
     }
