@@ -179,16 +179,16 @@ const snakes = {
     const die = 1 + Math.floor(rnd(rng) * 6);
     const from = s.pos[player];
     let land = from + die;
-    let overshoot = false;
-    if (land > 100) {
-      land = from;
-      overshoot = true;
-    }
-    const jumpTo = LADDERS[land] || SNAKES[land] || null;
+    /* اللي يوصل 100 أو يعديها يكسب على طول — مفيش رجوع ولا وقوف مكانه.
+       الخانة بتتقفل على 100 عشان القطعة ما تطلعش برة اللوحة (101+). */
+    const overshoot = land > 100;
+    if (overshoot) land = 100;
+    let jumpTo = LADDERS[land] || SNAKES[land] || null;
+    if (jumpTo !== null && jumpTo >= 100) jumpTo = 100;
     const to = jumpTo || land;
 
     const path = [];
-    if (!overshoot) for (let i = from + 1; i <= land; i++) path.push(i);
+    for (let i = from + 1; i <= land; i++) path.push(i);
 
     s.die = die;
     s.rolls += 1;
@@ -198,7 +198,8 @@ const snakes = {
       kind: overshoot ? 'overshoot' : jumpTo ? (LADDERS[land] ? 'ladder' : 'snake') : 'walk',
     };
     s.log.push(s.move);
-    if (to === 100) s.winner = player;
+    /* الفوز بالوصول لـ 100 أو تعديها، والدور بيقف على الفايز */
+    if (to >= 100) s.winner = player;
     else s.turn = (player + 1) % s.n;
     return { state: s, events: [{ type: 'roll', move: s.move }] };
   },

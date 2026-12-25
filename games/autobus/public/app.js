@@ -219,7 +219,16 @@ function checkOver() {
   const st = S.state;
   if (st.winner === undefined || st.winner === null || S.over) return;
   S.over = true;
-  setTimeout(showOver, FAST ? 60 : 520);
+  /* كارت الفوز ما يظهرش والزهر بيلف أو القطعة بتتمشي — عشان اللاعب يشوف
+     آخر رمية وهي بتحط القطعة على 100. لو الحركة اتعلقت، سقف 9 ثواني. */
+  const ui = GAMES_UI[GAME];
+  const t0 = Date.now();
+  const wait = () => {
+    const busy = ui && typeof ui.busyNow === 'function' && ui.busyNow();
+    if (busy && Date.now() - t0 < 9000) { setTimeout(wait, 120); return; }
+    setTimeout(showOver, FAST ? 60 : 420);
+  };
+  wait();
 }
 
 function showOver() {

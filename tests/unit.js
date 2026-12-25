@@ -99,8 +99,9 @@ console.log('\n[السلم والتعبان]');
   let u = E2.create('snakes', ['أ', 'ب'], {}, Date.now());
   u.pos = [97, 0]; u.turn = 0;
   let r3 = E2.act(u, 0, { type: 'roll' }, { rng: seq([0.9]) });
-  eq(r3.state.pos[0], 97, '97 + 6 = 103 → يفضل مكانه');
+  eq(r3.state.pos[0], 100, '97 + 6 = 103 → يقف على 100');
   eq(r3.state.move.kind, 'overshoot', 'تجاوز');
+  eq(r3.state.winner, 0, 'تعدية 100 فوز');
 
   let v = E2.create('snakes', ['أ', 'ب'], {}, Date.now());
   v.pos = [96, 0]; v.turn = 0;

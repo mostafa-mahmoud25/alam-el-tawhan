@@ -489,12 +489,13 @@ window.GAMES_UI = window.GAMES_UI || {};
     if (refs.log) {
       const rows = state.log.slice(-6).reverse().map((m) => {
         const name = state.names[m.player];
-        if (m.kind === 'ladder') return `<div><b>${name}</b> رمى ${m.die} — سلم من ${m.land} لـ ${m.to}</div>`;
-        if (m.kind === 'snake') return `<div><b>${name}</b> رمى ${m.die} — تعبان من ${m.land} لـ ${m.to}</div>`;
-        if (m.kind === 'overshoot') return `<div><b>${name}</b> رمى ${m.die} وعدّى 100 — فضل مكانه</div>`;
-        return `<div><b>${name}</b> رمى ${m.die} ووصل ${m.to}</div>`;
+        const won = state.winner !== null && state.winner === m.player ? ' وكسب' : '';
+        if (m.kind === 'ladder') return `<div><b>${name}</b> رمى ${m.die} — سلم من ${m.land} لـ ${m.to}${won}</div>`;
+        if (m.kind === 'snake') return `<div><b>${name}</b> رمى ${m.die} — تعبان من ${m.land} لـ ${m.to}${won}</div>`;
+        if (m.kind === 'overshoot') return `<div><b>${name}</b> رمى ${m.die} وعدّى 100 — وقف على 100${won}</div>`;
+        return `<div><b>${name}</b> رمى ${m.die} ووصل ${m.to}${won}</div>`;
       });
-      refs.log.innerHTML = rows.join('') || '<div>لسه مفيش رميات — لازم 100 بالظبط</div>';
+      refs.log.innerHTML = rows.join('') || '<div>لسه مفيش رميات — اللي يوصل 100 أو يعديها يكسب</div>';
     }
   }
 
@@ -523,6 +524,9 @@ window.GAMES_UI = window.GAMES_UI || {};
     status,
     tick,
     celebrate,
+    /* الغلاف بيسأل ده قبل ما يعرض كارت الفوز: ما نظهرهوش والزهر بيلف أو
+       القطعة بتتمشي، عشان يشوف القطعة وهي بتوصل 100 */
+    busyNow() { return rolling || busy || moving >= 0; },
     destroy() { refs = null; boundCtx = null; clearTimeout(watchdog); },
   };
 })();

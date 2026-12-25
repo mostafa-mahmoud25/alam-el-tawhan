@@ -21,6 +21,7 @@ cd games/xo && npm install && npm start   # أو games/snakes أو games/autobus
 
 ```bash
 node tests/unit.js      # منطق الألعاب والمصحح
+node tests/snakes-win.js # قاعدة الفوز في السلم والتعبان (100 أو تعديها)
 node tests/e2e.js       # لعب حقيقي في متصفح لكل لعبة
 node tests/visual.js    # صور لكل الشاشات
 ```

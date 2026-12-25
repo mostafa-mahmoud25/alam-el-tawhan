@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "node tests/unit.js && node tests/e2e.js",
+    "test": "node tests/unit.js && node tests/snakes-win.js && node tests/e2e.js",
     "test:visual": "node tests/visual.js"
   },
   "engines": {
