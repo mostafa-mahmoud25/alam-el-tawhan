@@ -1,12 +1,13 @@
 'use strict';
 /* الغلاف المشترك: إعداد اللعب، الغرفة الأونلاين، حلقة اللعب */
 const GAME = 'autobus';
+const HUB_URL = 'https://alam-el-tawhan.onrender.com';
 const FAST = /[?&]fast=1/.test(location.search);
 const NO_BOT = GAME === 'autobus';
 const GAME_META = {
   xo: { title: 'إكس أو المتطورة', sub: '9 لوحات في لوحة واحدة' },
   snakes: { title: 'السلم والتعبان', sub: 'زهر وسلالم وتعبان' },
-  autobus: { title: 'أتوبيس كومبليت', sub: 'حرف و30 ثانية وستوب' },
+  autobus: { title: 'أتوبيس كومبليت', sub: 'حرف و50 ثانية وستوب' },
 }[GAME];
 
 const S = {
@@ -154,6 +155,7 @@ function mountGame() {
   GAMES_UI[GAME].mount(board, ctx());
   renderStrip();
   GAMES_UI[GAME].update(S.state, ctx());
+  wireBack();
   go('game');
 }
 
@@ -192,12 +194,21 @@ function afterState() {
   checkOver();
 }
 
+/* رجوع من شريط اللعب: للهاب مش لصفحة اللعبة نفسها */
+function wireBack() {
+  const back = document.getElementById('btn-back');
+  if (!back || back.dataset.wired) return;
+  back.dataset.wired = '1';
+  back.onclick = () => { leaveGame(); location.href = HUB_URL; };
+}
+
 function renderStrip() {
   const strip = $('#players-strip');
   if (!strip || !S.state) return;
   strip.innerHTML = '';
   for (let i = 0; i < S.state.n; i++) {
-    const d = el('div', 'pl' + (S.state.winner === null && S.state.turn === i ? ' turn' : ''));
+    const thinking = S.state.winner === null && S.state.turn === i && S.bots[i] && !S.online;
+    const d = el('div', 'pl' + (S.state.winner === null && S.state.turn === i ? ' turn' : '') + (thinking ? ' think' : ''));
     const extra = GAMES_UI[GAME].status ? GAMES_UI[GAME].status(S.state, i) : '';
     d.innerHTML = `<b>${S.names[i]}${S.bots[i] ? ' (كمبيوتر)' : ''}</b><span>${extra}</span>`;
     strip.appendChild(d);
@@ -228,13 +239,14 @@ function showOver() {
   const again = el('button', 'primary', 'العب تاني');
   again.onclick = () => { box.remove(); restart(); };
   const home = el('button', 'ghost', 'الرئيسية');
-  home.onclick = () => { box.remove(); leaveGame(); window.location.href = '/'; };
+  home.onclick = () => { box.remove(); leaveGame(); window.location.href = HUB_URL; };
   row.appendChild(again);
   row.appendChild(home);
   inner.appendChild(row);
   box.appendChild(inner);
   document.body.appendChild(box);
   if (GAMES_UI[GAME].celebrate) GAMES_UI[GAME].celebrate();
+  if (window.ART) window.ART.sparks(inner, ['#f5b942', '#38e1e8', '#ff8a5c', '#a78bfa'], 16);
 }
 
 function restart() {
@@ -348,7 +360,7 @@ function renderLobby() {
     body.appendChild(el('div', 'hint', 'مستنيين المضيف يبدأ...'));
   }
   const back = el('button', 'ghost', 'خروج');
-  back.onclick = () => { leaveGame(); location.href = '/'; };
+  back.onclick = () => { leaveGame(); location.href = HUB_URL; };
   body.appendChild(back);
 }
 
@@ -421,6 +433,8 @@ async function localCheck() {
 (function init() {
   const m = location.pathname.match(/^\/r\/([A-Za-z0-9]{3,8})$/);
   if (m) S.pendingCode = m[1].toUpperCase();
+  const sm = document.getElementById('hub-logo-sm');
+  if (sm && window.ART) sm.innerHTML = ART.mark();
   renderSetup();
   go('setup');
 })();

@@ -12,27 +12,7 @@
 <body>
 <div id="app" dir="rtl">
   <header class="hub-head">
-    <svg class="logo" viewBox="0 0 120 120" role="img" aria-label="شعار عالم التوهان">
-      <defs>
-        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd479"/><stop offset="1" stop-color="#b5731a"/></linearGradient>
-        <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7af0f4"/><stop offset="1" stop-color="#128fa3"/></linearGradient>
-        <radialGradient id="g3" cx="50%" cy="35%" r="65%"><stop offset="0" stop-color="#16283f"/><stop offset="1" stop-color="#080e18"/></radialGradient>
-        <filter id="soft"><feDropShadow dx="0" dy="1.4" stdDeviation="1.2" flood-color="#000" flood-opacity="0.5"/></filter>
-      </defs>
-      <rect x="2" y="2" width="116" height="116" rx="30" fill="url(#g3)" stroke="#1d3350" stroke-width="2.5"/>
-      <g filter="url(#soft)">
-        <path d="M60 10 L80 30 H40 Z" fill="url(#g1)"/>
-        <path d="M60 10 v-6" stroke="#f5b942" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M60 4 l9 3.4 -9 3.4 z" fill="#38e1e8"/>
-        <path d="M30 98 V46 M42 98 V46" stroke="url(#g1)" stroke-width="4.4" stroke-linecap="round"/>
-        <path d="M30 56 h12 M30 66 h12 M30 76 h12 M30 86 h12" stroke="url(#g1)" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M84 98 c15 0 6-15 17-17 c11-2 6-13 2-17 c-4-4-10-2-10-8" stroke="url(#g2)" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <circle cx="93" cy="56" r="2.2" fill="#060a12"/>
-        <path d="M93 49 v-5 m0 0 l-4.5-3 m4.5 3 l4.5-3" stroke="#38e1e8" stroke-width="2" stroke-linecap="round"/>
-        <path d="M50 60 l12 12 M62 60 l-12 12" stroke="#ff8a5c" stroke-width="4.6" stroke-linecap="round"/>
-        <circle cx="76" cy="84" r="7.6" stroke="#7af0f4" stroke-width="4.2" fill="none"/>
-      </g>
-    </svg>
+    <div class="logo" id="hub-logo"></div>
     <div class="hub-title">
       <h1>عالم التوهان</h1>
       <p>بيت الألعاب — اختار لعبتك وابدأ</p>
@@ -40,21 +20,21 @@
   </header>
 
   <main class="cards">
-    <a class="card" href="https://alam-xo.onrender.com">
+    <a class="card" href="https://alam-xo.onrender.com" data-game="xo">
       <span class="badge new">جديد</span>
-      <svg class="ic" viewBox="0 0 48 48"><rect x="3" y="3" width="42" height="42" rx="13" fill="#0e1728" stroke="#ff8a5c" stroke-width="2"/><path d="M13 13 l8 8 M21 13 l-8 8" stroke="#ff8a5c" stroke-width="3.2" stroke-linecap="round"/><circle cx="31" cy="17" r="5.2" stroke="#7af0f4" stroke-width="3.2" fill="none"/><path d="M13 32 h8 M17 28 v8" stroke="#a78bfa" stroke-width="2.6" stroke-linecap="round"/><rect x="26" y="26" width="10" height="10" rx="2.4" stroke="#f5b942" stroke-width="2.6" fill="none"/></svg>
+      <span class="ic"><span class="ic-x" data-glyph="X"></span><span class="ic-o" data-glyph="O"></span></span>
       <div><h3>إكس أو المتطورة</h3><div class="tag">9 لوحات في لوحة واحدة — اكسب 3 لوحات على خط</div></div>
     </a>
 
-    <a class="card" href="https://alam-snakes.onrender.com">
+    <a class="card" href="https://alam-snakes.onrender.com" data-game="snakes">
       <span class="badge new">جديد</span>
-      <svg class="ic" viewBox="0 0 48 48"><rect x="3" y="3" width="42" height="42" rx="13" fill="#0e1728" stroke="#f5b942" stroke-width="2"/><path d="M15 41 V15 M24 41 V15 M15 21 h9 M15 29 h9 M15 37 h9" stroke="#f5b942" stroke-width="2.6" stroke-linecap="round"/><path d="M33 41 c8 0 3-8 9-9 c6-1 3-7 1-9" stroke="#38e1e8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="33" cy="41" r="1.6" fill="#7af0f4"/></svg>
+      <span class="ic" id="ic-snakes"></span>
       <div><h3>السلم والتعبان</h3><div class="tag">100 خانة، زهر بيتقلب، سلالم وتعبان — لازم 100 بالظبط</div></div>
     </a>
 
-    <a class="card" href="https://alam-autobus.onrender.com">
+    <a class="card" href="https://alam-autobus.onrender.com" data-game="autobus">
       <span class="badge new">جديد</span>
-      <svg class="ic" viewBox="0 0 48 48"><rect x="3" y="3" width="42" height="42" rx="13" fill="#0e1728" stroke="#a78bfa" stroke-width="2"/><rect x="9" y="13" width="30" height="18" rx="4" fill="#a78bfa" opacity=".9"/><rect x="12" y="16" width="10" height="6" rx="1.5" fill="#060a12"/><rect x="26" y="16" width="10" height="6" rx="1.5" fill="#060a12"/><circle cx="16" cy="35" r="3" fill="#f5b942"/><circle cx="32" cy="35" r="3" fill="#f5b942"/></svg>
+      <span class="ic" id="ic-autobus"></span>
       <div><h3>أتوبيس كومبليت</h3><div class="tag">حرف و50 ثانية وستوب — 6 خانات ومصحح ذكي</div></div>
     </a>
 
@@ -76,5 +56,21 @@
     <span class="dim">الألعاب كلها على موبايلك — مفيش تحميل</span>
   </footer>
 </div>
+
+<div id="intro" class="intro" aria-hidden="true">
+  <div class="intro-stage"></div>
+  <h1 class="intro-title"></h1>
+  <div class="intro-sub">بيت الألعاب</div>
+  <button class="intro-skip" type="button">تخطي</button>
+</div>
+
+<div class="hub-loading" id="hub-loading" aria-hidden="true">
+  <div class="spinner"></div>
+  <b>بنجهز اللعبة...</b>
+  <span>أول فتح بياخد ثواني — الخدمة بتصحى</span>
+</div>
+
+<script src="/art.js"></script>
+<script src="/hub.js"></script>
 </body>
 </html>

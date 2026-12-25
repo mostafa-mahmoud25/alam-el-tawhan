@@ -17,9 +17,12 @@ window.GAMES_UI = window.GAMES_UI || {};
     const head = document.createElement('div');
     head.className = 'ab-head';
     head.innerHTML = `
-      <div class="ab-letter" id="ab-letter">؟</div>
+      <div class="ab-letter-wrap">
+        <span class="ab-letter-cap">الحرف</span>
+        <div class="ab-letter" id="ab-letter">؟</div>
+      </div>
       <div class="ab-timer">
-        <div class="t" id="ab-time">30</div>
+        <div class="t" id="ab-time">50</div>
         <div class="bar"><i id="ab-bar" style="width:100%"></i></div>
         <div class="hint" id="ab-round" style="margin-top:5px"></div>
       </div>`;
@@ -55,6 +58,18 @@ window.GAMES_UI = window.GAMES_UI || {};
     root.appendChild(wrap);
     refs = { wrap, cols, stop, review, scores, inputs: [], phase: null, letter: null, round: null };
     lastTypist = ctx.seat || 0;
+  }
+
+  /* ختم الجولة: الحرف بينزل في وش اللاعب قبل ما الوقت يبدأ */
+  function stampRound(letter, round) {
+    const old = document.querySelector('.round-stamp');
+    if (old) old.remove();
+    const box = document.createElement('div');
+    box.className = 'round-stamp';
+    box.innerHTML = `<div class="stamp"><b>${letter}</b><small>الجولة ${round}</small></div>`;
+    document.body.appendChild(box);
+    setTimeout(() => box.classList.add('out'), 880);
+    setTimeout(() => box.remove(), 1240);
   }
 
   function editable(ctx, i) {
@@ -162,6 +177,7 @@ window.GAMES_UI = window.GAMES_UI || {};
           boundCtx.act(player, { type: 'dispute', player: p, field: f, on: !disputed });
         };
         row.appendChild(btn);
+        row.style.animationDelay = (list.children.length * 28) + 'ms';
         list.appendChild(row);
       }
     }
@@ -195,13 +211,27 @@ window.GAMES_UI = window.GAMES_UI || {};
     refs.scores.firstChild.textContent = 'خلصت اللعبة — المجاميع النهائية';
     const box = document.createElement('div');
     box.className = 'scores';
-    state.totals.map((t, i) => ({ t, i })).sort((a, b) => b.t - a.t).forEach((o) => {
+    const order = state.totals.map((t, i) => ({ t, i })).sort((a, b) => b.t - a.t);
+    const rows = [];
+    order.forEach((o, k) => {
       const r = document.createElement('div');
       r.className = 'score-row';
-      r.innerHTML = `<span class="nm">${state.names[o.i]}</span><span class="val">${o.t} نقطة</span>`;
+      r.style.animationDelay = (k * 90) + 'ms';
+      r.innerHTML = `<span class="nm">${state.names[o.i]}</span><span class="val">0 نقطة</span>`;
       box.appendChild(r);
+      rows.push({ el: r.querySelector('.val'), total: o.t, delay: 160 + k * 90 });
     });
     refs.scores.appendChild(box);
+    rows.forEach((row) => {
+      const t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, Math.max(0, (now - t0 - row.delay) / 700));
+        const e = 1 - Math.pow(1 - p, 3);
+        row.el.textContent = Math.round(row.total * e) + ' نقطة';
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
     refs.phase = 'done';
   }
 
@@ -213,7 +243,9 @@ window.GAMES_UI = window.GAMES_UI || {};
 
     if (state.phase === 'playing') {
       const need = refs.phase !== 'playing' || refs.letter !== state.letter || refs.round !== state.round || refs.inputs.length !== state.n;
+      const newRound = refs.phase === 'playing' && refs.round !== state.round;
       if (need) renderPlaying(state, ctx);
+      if (newRound) stampRound(state.letter, state.round);
       else {
         for (let p = 0; p < state.n; p++) {
           for (const inp of refs.inputs[p]) {

@@ -73,9 +73,9 @@ window.GAMES_UI = window.GAMES_UI || {};
       return p;
     };
     /* فرشاة: طبقة عريضة شفافة + قلب رفيع لامع */
-    const back = mk(14, 0.28);
-    const mid = mk(8, 0.9);
-    const hi = mk(2.4, 0.9);
+    const back = mk(8.5, 0.22);
+    const mid = mk(4.6, 0.88);
+    const hi = mk(1.6, 0.9);
     requestAnimationFrame(() => {
       back.style.strokeDashoffset = '0';
       setTimeout(() => { mid.style.strokeDashoffset = '0'; }, 60);
@@ -157,7 +157,11 @@ window.GAMES_UI = window.GAMES_UI || {};
       for (let c = 0; c < 9; c++) {
         const cell = refs.cells[b][c];
         const v = board.cells[c];
-        cell.textContent = v || '';
+        if (cell.dataset.v !== (v || '')) {
+          cell.dataset.v = v || '';
+          const mi = v ? state.marks.indexOf(v) : -1;
+          cell.innerHTML = v ? ART.glyph(v, COLORS[mi < 0 ? 0 : mi]) : '';
+        }
         cell.className = 'xo-cell';
         if (v) {
           const idx = state.marks.indexOf(v);
@@ -209,18 +213,19 @@ window.GAMES_UI = window.GAMES_UI || {};
   function celebrate() {
     if (!refs) return;
     const bb = refs.boards[4] || refs.boards[0];
-    for (let i = 0; i < 18; i++) {
-      const p = document.createElement('i');
-      p.className = 'spark';
-      const a = (Math.PI * 2 * i) / 18;
-      p.style.setProperty('--dx', Math.cos(a) * (40 + Math.random() * 70) + 'px');
-      p.style.setProperty('--dy', Math.sin(a) * (40 + Math.random() * 70) + 'px');
-      p.style.left = '50%';
-      p.style.top = '50%';
-      p.style.background = COLORS[i % COLORS.length];
-      bb.appendChild(p);
-      setTimeout(() => p.remove(), 900);
+    ART.sparks(bb, COLORS, 26);
+    if (state_bigline_board()) {
+      const b = state_bigline_board();
+      const el = refs.boards[b];
+      if (el) el.classList.add('flash');
+      setTimeout(() => el && el.classList.remove('flash'), 900);
     }
+  }
+
+  /* لوحة وسط خط الفوز الكبير — عشان تلمع في الاحتفال */
+  function state_bigline_board() {
+    if (!boundCtx || !boundCtx.state || !boundCtx.state.bigLine) return null;
+    return boundCtx.state.bigLine[1];
   }
 
   window.GAMES_UI.xo = {

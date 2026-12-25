@@ -1,5 +1,5 @@
 'use strict';
-/* السلم والتعبان — لوحة مطبوعة 100 خانة، زهر بيتقلب، وقطع بتنط خانة خانة */
+/* السلم والتعبان — لوحة مطبوعة 100 خانة، زهر مرسوم، وقطع بتنط خانة خانة */
 window.GAMES_UI = window.GAMES_UI || {};
 
 (function () {
@@ -33,6 +33,118 @@ window.GAMES_UI = window.GAMES_UI || {};
     return n;
   }
 
+  /* ------------------------- السلم (خشب مرسوم) ------------------------- */
+  function ladderArt(a, b, idx) {
+    const g = svgEl('g', { filter: 'url(#snShadow)' });
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const nx = -uy;
+    const ny = ux;
+    const gap = 2.35;
+    const l1 = { x: a.x + nx * gap, y: a.y + ny * gap };
+    const l2 = { x: b.x + nx * gap, y: b.y + ny * gap };
+    const r1 = { x: a.x - nx * gap, y: a.y - ny * gap };
+    const r2 = { x: b.x - nx * gap, y: b.y - ny * gap };
+
+    /* ظل خفيف تحت السلم */
+    g.appendChild(svgEl('path', {
+      d: `M${l1.x + 0.7} ${l1.y + 0.9} L${l2.x + 0.7} ${l2.y + 0.9} M${r1.x + 0.7} ${r1.y + 0.9} L${r2.x + 0.7} ${r2.y + 0.9}`,
+      stroke: '#000', 'stroke-opacity': .35, 'stroke-width': 2.4, 'stroke-linecap': 'round',
+    }));
+    /* القوائم */
+    [l1, l2].forEach((p, i) => {
+      const q = i ? r2 : l2;
+      const s = i ? r1 : l1;
+      g.appendChild(svgEl('line', {
+        x1: s.x, y1: s.y, x2: q.x, y2: q.y,
+        stroke: 'url(#snWood)', 'stroke-width': 2.1, 'stroke-linecap': 'round',
+      }));
+      g.appendChild(svgEl('line', {
+        x1: s.x + nx * 0.35, y1: s.y + ny * 0.35, x2: q.x + nx * 0.35, y2: q.y + ny * 0.35,
+        stroke: '#ffe9bd', 'stroke-opacity': .5, 'stroke-width': .55, 'stroke-linecap': 'round',
+      }));
+    });
+    /* الدرجات */
+    const rungs = Math.max(3, Math.round(len / 4.4));
+    for (let r = 1; r < rungs; r++) {
+      const t = r / rungs;
+      const px = l1.x + (l2.x - l1.x) * t;
+      const py = l1.y + (l2.y - l1.y) * t;
+      const qx = r1.x + (r2.x - r1.x) * t;
+      const qy = r1.y + (r2.y - r1.y) * t;
+      g.appendChild(svgEl('line', {
+        x1: px, y1: py, x2: qx, y2: qy, stroke: 'url(#snWood)', 'stroke-width': 1.9, 'stroke-linecap': 'round',
+      }));
+      g.appendChild(svgEl('line', {
+        x1: px, y1: py - 0.35, x2: qx, y2: qy - 0.35, stroke: '#ffeecb', 'stroke-opacity': .45,
+        'stroke-width': .45, 'stroke-linecap': 'round',
+      }));
+    }
+    /* كوابح معدنية عند الطرفين */
+    [[l1, r1], [l2, r2]].forEach(([p, q]) => {
+      g.appendChild(svgEl('line', {
+        x1: p.x, y1: p.y, x2: q.x, y2: q.y, stroke: '#8fb6cf', 'stroke-opacity': .55,
+        'stroke-width': 1.1, 'stroke-linecap': 'round',
+      }));
+    });
+    return g;
+  }
+
+  /* ------------------------- التعبان (جسم متعرج وسمك بيتغير) ------------------------- */
+  function snakeArt(from, to, idx) {
+    const a = center(from);
+    const b = center(to);
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const bend = (idx % 2 ? 1 : -1) * Math.min(26, len * 0.34);
+    const nx = -dy / len;
+    const ny = dx / len;
+    const c1 = { x: a.x + dx * 0.28 + nx * bend, y: a.y + dy * 0.28 + ny * bend };
+    const c2 = { x: a.x + dx * 0.72 - nx * bend * 0.75, y: a.y + dy * 0.72 - ny * bend * 0.75 };
+    const pts = ART.cubic(a, c1, c2, b, 40);
+    const body = ART.taper(pts, (t) => 2.0 - 1.35 * t + Math.sin(t * 11) * 0.1);
+    const belly = ART.taper(pts, (t) => 0.85 - 0.6 * t);
+    const skin = idx % 2 ? 'snSkin2' : 'snSkin';
+    const g = svgEl('g', { filter: 'url(#snShadow)' });
+    g.appendChild(svgEl('path', { d: body, fill: `url(#${skin})` }));
+    g.appendChild(svgEl('path', { d: belly, fill: '#ffffff', 'fill-opacity': .14 }));
+    /* حراشف */
+    const scales = svgEl('g', { stroke: '#06322c', 'stroke-opacity': .3, 'stroke-width': .38, fill: 'none' });
+    for (let i = 3; i < pts.length - 3; i += 3) {
+      const p = pts[i];
+      const q = pts[i + 1];
+      const ang = Math.atan2(q.y - p.y, q.x - p.x);
+      const r = 0.9;
+      scales.appendChild(svgEl('path', {
+        d: `M${p.x - Math.cos(ang) * r} ${p.y - Math.sin(ang) * r} q${Math.cos(ang + 1.4) * r} ${Math.sin(ang + 1.4) * r} ${Math.cos(ang) * r * 2} ${Math.sin(ang) * r * 2}`,
+      }));
+    }
+    g.appendChild(scales);
+    /* الراس عند خانة البلو */
+    const head = center(from);
+    const ang = Math.atan2(pts[2].y - head.y, pts[2].x - head.x);
+    g.appendChild(svgEl('ellipse', {
+      cx: head.x, cy: head.y, rx: 2.9, ry: 2.2, fill: `url(#${skin})`,
+      transform: `rotate(${(ang * 180) / Math.PI} ${head.x} ${head.y})`,
+      stroke: '#06231f', 'stroke-opacity': .5, 'stroke-width': .35,
+    }));
+    const ex = head.x + Math.cos(ang - 0.5) * 1.1;
+    const ey = head.y + Math.sin(ang - 0.5) * 1.1;
+    g.appendChild(svgEl('circle', { cx: ex, cy: ey, r: .62, fill: '#06121e' }));
+    g.appendChild(svgEl('circle', { cx: ex + .2, cy: ey - .2, r: .22, fill: '#f3ffff' }));
+    const tx = head.x + Math.cos(ang) * 3.4;
+    const ty = head.y + Math.sin(ang) * 3.4;
+    g.appendChild(svgEl('path', {
+      d: `M${tx} ${ty} l${Math.cos(ang) * 1.6} ${Math.sin(ang) * 1.6}`,
+      stroke: '#ff5d6c', 'stroke-width': .55, 'stroke-linecap': 'round', fill: 'none',
+    }));
+    return { g, path: g.firstChild };
+  }
+
   /* ------------------------- اللوحة ------------------------- */
   function buildBoard(board) {
     const cells = {};
@@ -50,17 +162,17 @@ window.GAMES_UI = window.GAMES_UI || {};
     const svg = svgEl('svg', { class: 'sn-svg', viewBox: '0 0 100 100', preserveAspectRatio: 'none' });
     const defs = svgEl('defs', {});
     defs.innerHTML = `
-      <linearGradient id="ladderWood" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#e8b866"/><stop offset="0.5" stop-color="#b9822f"/><stop offset="1" stop-color="#8a5c1b"/>
+      <linearGradient id="snWood" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f7d9a4"/><stop offset=".45" stop-color="#cf9848"/><stop offset="1" stop-color="#8a5a22"/>
       </linearGradient>
-      <linearGradient id="snakeSkin" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#4fd6a0"/><stop offset="0.55" stop-color="#1f9e7a"/><stop offset="1" stop-color="#0f6b56"/>
+      <linearGradient id="snSkin" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#6fe6b0"/><stop offset=".5" stop-color="#22a97e"/><stop offset="1" stop-color="#0b5f4c"/>
       </linearGradient>
-      <linearGradient id="snakeSkin2" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#ff9d5c"/><stop offset="1" stop-color="#c0472a"/>
+      <linearGradient id="snSkin2" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffb27a"/><stop offset=".5" stop-color="#d95f33"/><stop offset="1" stop-color="#8c3418"/>
       </linearGradient>
-      <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-        <feDropShadow dx="0.5" dy="0.9" stdDeviation="0.7" flood-color="#000" flood-opacity="0.45"/>
+      <filter id="snShadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0.5" dy="0.9" stdDeviation="0.65" flood-color="#000" flood-opacity="0.45"/>
       </filter>`;
     svg.appendChild(defs);
 
@@ -68,50 +180,15 @@ window.GAMES_UI = window.GAMES_UI || {};
     const snakes = {};
 
     Object.entries(LADDERS).forEach(([from, to], i) => {
-      const a = center(Number(from));
-      const b = center(Number(to));
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const len = Math.hypot(dx, dy) || 1;
-      const ox = (-dy / len) * 2.2;
-      const oy = (dx / len) * 2.2;
-      const g = svgEl('g', { filter: 'url(#softShadow)' });
-      g.appendChild(svgEl('line', { x1: a.x + ox, y1: a.y + oy, x2: b.x + ox, y2: b.y + oy, stroke: 'url(#ladderWood)', 'stroke-width': 1.15, 'stroke-linecap': 'round' }));
-      g.appendChild(svgEl('line', { x1: a.x - ox, y1: a.y - oy, x2: b.x - ox, y2: b.y - oy, stroke: 'url(#ladderWood)', 'stroke-width': 1.15, 'stroke-linecap': 'round' }));
-      const rungs = Math.max(2, Math.round(len / 4));
-      for (let r = 1; r < rungs; r++) {
-        const t = r / rungs;
-        const px = a.x + dx * t;
-        const py = a.y + dy * t;
-        g.appendChild(svgEl('line', { x1: px + ox, y1: py + oy, x2: px - ox, y2: py - oy, stroke: '#f0cd8d', 'stroke-width': 0.62, 'stroke-linecap': 'round', opacity: 0.95 }));
-      }
+      const g = ladderArt(center(Number(from)), center(Number(to)), i);
       svg.appendChild(g);
-      ladders[from] = { a, b };
+      ladders[from] = { el: null, a: center(Number(from)), b: center(Number(to)) };
     });
 
     Object.entries(SNAKES).forEach(([from, to], i) => {
-      const a = center(Number(from));
-      const b = center(Number(to));
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const cx1 = a.x + dx * 0.25 + dy * 0.42;
-      const cy1 = a.y + dy * 0.25 - dx * 0.42;
-      const cx2 = a.x + dx * 0.75 - dy * 0.34;
-      const cy2 = a.y + dy * 0.75 + dx * 0.34;
-      const d = `M${a.x} ${a.y} C${cx1} ${cy1} ${cx2} ${cy2} ${b.x} ${b.y}`;
-      const g = svgEl('g', { filter: 'url(#softShadow)' });
-      const body = svgEl('path', {
-        d, stroke: i % 2 ? 'url(#snakeSkin2)' : 'url(#snakeSkin)', 'stroke-width': 3.1,
-        fill: 'none', 'stroke-linecap': 'round',
-      });
-      g.appendChild(body);
-      g.appendChild(svgEl('path', { d, stroke: '#ffffff', 'stroke-width': 0.6, fill: 'none', opacity: 0.22, 'stroke-linecap': 'round' }));
-      /* راس التعبان عند الخانة اللي بتبلع */
-      g.appendChild(svgEl('circle', { cx: a.x, cy: a.y, r: 2.1, fill: i % 2 ? '#e0653a' : '#1f9e7a', stroke: '#060a12', 'stroke-width': 0.4 }));
-      g.appendChild(svgEl('circle', { cx: a.x - 0.7, cy: a.y - 0.7, r: 0.42, fill: '#060a12' }));
-      g.appendChild(svgEl('circle', { cx: a.x + 0.7, cy: a.y - 0.7, r: 0.42, fill: '#060a12' }));
-      svg.appendChild(g);
-      snakes[from] = { el: body, a, b };
+      const art = snakeArt(Number(from), Number(to), i);
+      svg.appendChild(art.g);
+      snakes[from] = { el: art.path, a: center(Number(from)), b: center(Number(to)) };
     });
 
     board.appendChild(svg);
@@ -138,38 +215,34 @@ window.GAMES_UI = window.GAMES_UI || {};
     const die = document.createElement('div');
     die.className = 'die';
     die.id = 'sn-die';
-    for (let i = 0; i < 9; i++) die.appendChild(document.createElement('i'));
+    die.innerHTML = ART.die(1);
     wrap.appendChild(die);
     const cap = document.createElement('div');
     cap.className = 'die-cap';
     cap.id = 'sn-die-cap';
     cap.textContent = 'ارمي';
     wrap.appendChild(cap);
-    return { wrap, die, cap, value: null };
+    return { wrap, die, cap, value: 1 };
   }
 
-  const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-
-  function setFace(dice, v) {
-    const pips = PIPS[v] || PIPS[1];
-    Array.from(dice.die.children).forEach((d, i) => d.classList.toggle('on', pips.includes(i)));
+  function setFace(dice, v, quiet) {
     dice.value = v;
-    if (dice.cap) dice.cap.textContent = String(v);
+    dice.die.innerHTML = ART.die(v);
+    if (dice.cap) dice.cap.textContent = quiet ? 'ارمي' : String(v);
   }
 
   /* الزهر: مربع ثابت والنقط بتتغير بسرعة وتبطأ لحد ما تستقر على الرمية */
   function rollSequence(dice, finalValue, cb) {
-    const steps = FAST ? 2 : 10;
+    const steps = FAST ? 2 : 11;
     let i = 0;
     const tick = () => {
-      const v = 1 + Math.floor(Math.random() * 6);
-      setFace(dice, v);
+      setFace(dice, 1 + Math.floor(Math.random() * 6), true);
       dice.die.classList.remove('tick');
       void dice.die.offsetWidth;
       dice.die.classList.add('tick');
       i++;
       if (i < steps) {
-        setTimeout(tick, 55 + Math.pow(i / steps, 2.1) * 230);
+        setTimeout(tick, 52 + Math.pow(i / steps, 2.2) * 240);
       } else {
         setFace(dice, finalValue);
         dice.die.classList.remove('tick');
@@ -187,7 +260,7 @@ window.GAMES_UI = window.GAMES_UI || {};
     p.className = 'sn-piece';
     p.dataset.player = String(i);
     p.style.setProperty('--pc', PIECE_COLORS[i % 4]);
-    p.innerHTML = `<span>${i + 1}</span>`;
+    p.innerHTML = ART.token(PIECE_COLORS[i % 4], i + 1);
     return p;
   }
 
@@ -221,6 +294,7 @@ window.GAMES_UI = window.GAMES_UI || {};
     const a = cellPos(fromCell);
     const b = cellPos(toCell);
     const t0 = performance.now();
+    token.classList.add('hop');
     function frame(now) {
       const raw = Math.min(1, (now - t0) / dur);
       const e = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
@@ -230,7 +304,11 @@ window.GAMES_UI = window.GAMES_UI || {};
       token.style.bottom = `calc(${bottom}% + 1%)`;
       token.style.transform = `translateY(${-Math.sin(Math.PI * raw) * arc}px)`;
       if (raw < 1) requestAnimationFrame(frame);
-      else { token.style.transform = ''; if (done) done(); }
+      else {
+        token.style.transform = '';
+        token.classList.remove('hop');
+        if (done) done();
+      }
     }
     requestAnimationFrame(frame);
   }
@@ -238,7 +316,7 @@ window.GAMES_UI = window.GAMES_UI || {};
   /* التمرير جوه التعبان أو على السلم: القطعة بتتحرك على المسار نفسه */
   function slideAlong(token, info, kind, done) {
     if (!info) return done && done();
-    const dur = FAST ? 10 : kind === 'snake' ? 900 : 780;
+    const dur = FAST ? 10 : kind === 'snake' ? 950 : 820;
     const t0 = performance.now();
     const pathEl = info.el;
     const total = pathEl ? pathEl.getTotalLength() : 0;
@@ -254,7 +332,7 @@ window.GAMES_UI = window.GAMES_UI || {};
       }
       token.style.right = `calc(${100 - pt.x - 5}% + 1%)`;
       token.style.bottom = `calc(${100 - pt.y - 5}% + 1%)`;
-      token.style.transform = `rotate(${kind === 'snake' ? Math.sin(p * Math.PI * 3) * 18 : 0}deg)`;
+      token.style.transform = `rotate(${kind === 'snake' ? Math.sin(p * Math.PI * 3) * 16 : 0}deg)`;
       if (p < 1) requestAnimationFrame(frame);
       else { token.style.transform = ''; if (done) done(); }
     }
@@ -357,7 +435,7 @@ window.GAMES_UI = window.GAMES_UI || {};
       lastRolls = state.rolls;
       if (state.move) {
         if (first) {
-          setFace(refs.dice, state.die);
+          setFace(refs.dice, state.die, true);
           layoutPieces(state, false);
         } else {
           rolling = true;
@@ -369,7 +447,7 @@ window.GAMES_UI = window.GAMES_UI || {};
                 layoutPieces(state, false);
                 if (boundCtx) update(boundCtx.state, boundCtx);
               });
-            }, FAST ? 10 : 450);
+            }, FAST ? 10 : 520);
           });
         }
       }
@@ -381,6 +459,10 @@ window.GAMES_UI = window.GAMES_UI || {};
     refs.rollBtn.textContent = state.winner !== null
       ? 'خلصت اللعبة'
       : canRoll ? 'ارمي النرد — ' + state.names[state.turn] : 'دور ' + state.names[state.turn] + '...';
+
+    if (state.winner !== null && state.winner !== 'draw' && refs.piecesList[state.winner]) {
+      refs.piecesList[state.winner].classList.add('win');
+    }
 
     if (refs.log) {
       const rows = state.log.slice(-6).reverse().map((m) => {
@@ -406,19 +488,7 @@ window.GAMES_UI = window.GAMES_UI || {};
 
   function celebrate() {
     if (!refs) return;
-    const board = refs.board;
-    for (let i = 0; i < 20; i++) {
-      const p = document.createElement('i');
-      p.className = 'spark';
-      const a = (Math.PI * 2 * i) / 20;
-      p.style.setProperty('--dx', Math.cos(a) * (50 + Math.random() * 80) + 'px');
-      p.style.setProperty('--dy', Math.sin(a) * (50 + Math.random() * 80) + 'px');
-      p.style.left = '50%';
-      p.style.top = '40%';
-      p.style.background = PIECE_COLORS[i % 4];
-      board.appendChild(p);
-      setTimeout(() => p.remove(), 900);
-    }
+    ART.sparks(refs.board, PIECE_COLORS, 24);
   }
 
   window.GAMES_UI.snakes = {
