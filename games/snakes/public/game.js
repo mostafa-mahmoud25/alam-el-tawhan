@@ -12,8 +12,10 @@ window.GAMES_UI = window.GAMES_UI || {};
   let refs = null;
   let boundCtx = null;
   let lastRolls = -1;
-  let busy = false;
-  let rolling = false;
+  let busy = false;      /* القطعة بتمشي دلوقتي */
+  let rolling = false;   /* الزهر بيلف دلوقتي */
+  let moving = -1;       /* اللاعب اللي قطعته بتتحرك — مش بتترسم من الحالة */
+  let watchdog = 0;
 
   function cellPos(n) {
     const i = Math.max(0, Math.min(99, n - 1));
@@ -217,18 +219,13 @@ window.GAMES_UI = window.GAMES_UI || {};
     die.id = 'sn-die';
     die.innerHTML = ART.die(1);
     wrap.appendChild(die);
-    const cap = document.createElement('div');
-    cap.className = 'die-cap';
-    cap.id = 'sn-die-cap';
-    cap.textContent = 'ارمي';
-    wrap.appendChild(cap);
-    return { wrap, die, cap, value: 1 };
+    return { wrap, die, value: 1 };
   }
 
-  function setFace(dice, v, quiet) {
+  /* وش الزهر لوحده هو اللي بيقول الرمية — مفيش أي ليبل تحته */
+  function setFace(dice, v) {
     dice.value = v;
     dice.die.innerHTML = ART.die(v);
-    if (dice.cap) dice.cap.textContent = quiet ? 'ارمي' : String(v);
   }
 
   /* الزهر: مربع ثابت والنقط بتتغير بسرعة وتبطأ لحد ما تستقر على الرمية */
@@ -236,7 +233,7 @@ window.GAMES_UI = window.GAMES_UI || {};
     const steps = FAST ? 2 : 11;
     let i = 0;
     const tick = () => {
-      setFace(dice, 1 + Math.floor(Math.random() * 6), true);
+      setFace(dice, 1 + Math.floor(Math.random() * 6));
       dice.die.classList.remove('tick');
       void dice.die.offsetWidth;
       dice.die.classList.add('tick');
@@ -252,6 +249,21 @@ window.GAMES_UI = window.GAMES_UI || {};
       }
     };
     tick();
+  }
+
+  /* شبكة أمان: لو أي حركة اتقطعت (تاب في الخلفية، استثناء في الرسم، رندرة
+     اتلغت) اللعبة ما تفضلش مستنية للأبد — بنفك القفل ونعيد الرسم من الحالة */
+  function startWatchdog() {
+    clearTimeout(watchdog);
+    watchdog = setTimeout(() => {
+      if (!rolling && !busy) return;
+      rolling = false;
+      busy = false;
+      moving = -1;
+      if (!refs || !boundCtx) return;
+      layoutPieces(boundCtx.state, false);
+      update(boundCtx.state, boundCtx);
+    }, 9000);
   }
 
   /* ------------------------- القطع ------------------------- */
@@ -277,6 +289,7 @@ window.GAMES_UI = window.GAMES_UI || {};
       list.forEach((i, k) => {
         const t = refs.pieces[i];
         if (!t) return;
+        if (i === moving) return;
         const p = cellPos(Number(cell));
         const spread = shrink ? (k - (list.length - 1) / 2) * 2.6 : 0;
         const off = shrink ? 1.2 : 0.6 + i * 0.9;
@@ -345,6 +358,12 @@ window.GAMES_UI = window.GAMES_UI || {};
     const path = move.path && move.path.length ? move.path : [];
     let i = 0;
     busy = true;
+    moving = move.player;
+    const finish = () => {
+      busy = false;
+      moving = -1;
+      cb && cb();
+    };
     const stepNext = () => {
       if (i < path.length) {
         const from = i === 0 ? move.from : path[i - 1];
@@ -353,10 +372,9 @@ window.GAMES_UI = window.GAMES_UI || {};
         hop(token, from, to, FAST ? 8 : 190, FAST ? 0 : 20, stepNext);
       } else if (move.kind === 'ladder' || move.kind === 'snake') {
         const info = move.kind === 'ladder' ? refs.ladders[move.land] : refs.snakes[move.land];
-        slideAlong(token, info, move.kind, () => { busy = false; cb && cb(); });
+        slideAlong(token, info, move.kind, finish);
       } else {
-        busy = false;
-        cb && cb();
+        finish();
       }
     };
     stepNext();
@@ -395,6 +413,9 @@ window.GAMES_UI = window.GAMES_UI || {};
     refs = { board, art, pieces, dice, rollBtn, log, ladders: art.ladders, snakes: art.snakes, piecesList: [] };
     lastRolls = -1;
     busy = false;
+    rolling = false;
+    moving = -1;
+    clearTimeout(watchdog);
 
     rollBtn.onclick = () => {
       if (!boundCtx || busy || rolling) return;
@@ -435,10 +456,11 @@ window.GAMES_UI = window.GAMES_UI || {};
       lastRolls = state.rolls;
       if (state.move) {
         if (first) {
-          setFace(refs.dice, state.die, true);
+      setFace(refs.dice, state.die);
           layoutPieces(state, false);
         } else {
           rolling = true;
+          startWatchdog();
           rollSequence(refs.dice, state.die, () => {
             /* وقفة عشان يشوف الرقم قبل ما القطعة تتحرك */
             setTimeout(() => {
@@ -482,7 +504,10 @@ window.GAMES_UI = window.GAMES_UI || {};
 
   function tick(state, ctx, now) {
     if (!refs || !refs.piecesList.length) return;
-    if (busy) return;
+    /* ممنوع نرسم القطع من الحالة والزهر بيلف أو القطعة بتمشي. الحالة بتتحل
+       على طول (الخانة الجديدة والدور والسجل)، فالرسم المبكر كان بينقل القطعة
+       للخانة الأخيرة فورًا وبعدين ترجع تنط خانة خانة */
+    if (busy || rolling) return;
     layoutPieces(state, false);
   }
 
@@ -498,6 +523,6 @@ window.GAMES_UI = window.GAMES_UI || {};
     status,
     tick,
     celebrate,
-    destroy() { refs = null; boundCtx = null; },
+    destroy() { refs = null; boundCtx = null; clearTimeout(watchdog); },
   };
 })();
